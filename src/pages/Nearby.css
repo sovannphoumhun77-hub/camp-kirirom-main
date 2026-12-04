@@ -1,0 +1,250 @@
+.nearby-page {
+  padding: 20px 0 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.nearby-hero-card {
+  background: linear-gradient(135deg, #eef3e9 0%, #f9faf6 100%);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px 26px;
+}
+
+.nearby-hero-text {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.nearby-hero-text h1 {
+  font-size: clamp(24px, 2.8vw, 32px);
+  letter-spacing: -0.8px;
+  color: var(--green);
+  margin: 0;
+}
+
+.nearby-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 0;
+}
+
+/* Google Map Container */
+.nearby-map-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nearby-pin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nearby-pin-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #36493e;
+  transition: all .18s ease;
+}
+
+.nearby-pin-bar button:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.nearby-pin-bar button.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(18, 42, 31, 0.16);
+}
+
+.nearby-map-frame {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #e6ece2;
+  box-shadow: 0 16px 38px rgba(18, 42, 31, 0.08);
+}
+
+.nearby-map-frame iframe {
+  display: block;
+  width: 100%;
+  height: 430px;
+  border: 0;
+}
+
+.nearby-map-overlay-bar {
+  background: #fff;
+  border-top: 1px solid var(--line);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nearby-map-overlay-bar strong {
+  display: block;
+  font-size: 15px;
+  color: var(--green);
+}
+
+.nearby-map-overlay-bar span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Places to Visit Grid */
+.nearby-places-head {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.nearby-places-head h2 {
+  font-size: clamp(22px, 2.5vw, 30px);
+  letter-spacing: -.6px;
+  color: var(--green);
+  margin-top: 4px;
+}
+
+.nearby-places-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.nearby-place-card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1), box-shadow .24s ease;
+}
+
+.nearby-place-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(18, 42, 31, 0.09);
+}
+
+.nearby-place-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #dce5d7;
+}
+
+.nearby-place-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .45s ease;
+}
+
+.nearby-place-card:hover .nearby-place-media img {
+  transform: scale(1.06);
+}
+
+.nearby-place-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #122a1f;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.nearby-place-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.nearby-place-cat {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #6b8071;
+}
+
+.nearby-place-body h3 {
+  font-size: 15.5px;
+  color: var(--green);
+  line-height: 1.25;
+}
+
+.nearby-place-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.nearby-map-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #109464;
+}
+
+.nearby-map-btn:hover {
+  color: var(--green);
+}
+
+.nearby-dir-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: #465b4f;
+  text-decoration: none;
+}
+
+.nearby-dir-link:hover {
+  color: var(--green);
+}
+
+@media (max-width: 1060px) {
+  .nearby-places-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .nearby-hero-card {
+    padding: 22px 18px;
+  }
+  .nearby-map-frame iframe {
+    height: 310px;
+  }
+  .nearby-places-grid {
+    grid-template-columns: 1fr;
+  }
+}

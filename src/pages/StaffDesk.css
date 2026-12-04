@@ -1,0 +1,375 @@
+/* Vattanak-style Cashier POS Layout */
+.pos-shell {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.pos-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pos-toolbar {
+  background: #fff;
+  border: 1px solid #e3e8e1;
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pos-search {
+  flex: 1;
+  min-width: 190px;
+  border: 1px solid #dce3da;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  background: #f9faf7;
+}
+
+.pos-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pos-filters button {
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #eef3e9;
+  color: #36493e;
+  transition: background .15s, color .15s;
+}
+
+.pos-filters button.active {
+  background: #109464;
+  color: #fff;
+}
+
+.pos-room-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pos-room-card {
+  background: #fff;
+  border: 2px solid #e3e8e1;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.pos-room-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(18, 42, 31, .08);
+}
+
+.pos-room-card.selected {
+  border-color: #109464;
+  box-shadow: 0 0 0 3px rgba(16, 148, 100, .14);
+}
+
+.pos-room-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #dce5d7;
+}
+
+.pos-room-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pos-room-id {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(18, 42, 31, .86);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.pos-room-status {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+}
+.pos-room-status.avail { background: #109464; }
+.pos-room-status.busy { background: #c0392b; }
+
+.pos-room-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pos-room-body strong {
+  font-size: 14px;
+  color: #162920;
+}
+
+.pos-room-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.pos-room-price {
+  font-size: 15px;
+  font-weight: 800;
+  color: #109464;
+}
+
+.pos-add-pill {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #eef6ed;
+  color: #109464;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.pos-room-card.selected .pos-add-pill {
+  background: #109464;
+  color: #fff;
+}
+
+/* Right Sticky Cart / Checkout */
+.pos-cart {
+  background: #fff;
+  border: 1px solid #e3e8e1;
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 80px;
+}
+
+.pos-selected-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f4f7f2;
+  border: 1px solid #e3e8e1;
+}
+
+.pos-selected-box img {
+  width: 64px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.pos-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pos-input {
+  width: 100%;
+  border: 1px solid #dce3da;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 13px;
+  background: #fff;
+}
+
+.pos-pay-methods {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.pos-pay-methods button {
+  padding: 9px 6px;
+  border-radius: 10px;
+  border: 1px solid #dce3da;
+  background: #f9faf7;
+  font-size: 12px;
+  font-weight: 700;
+  color: #36493e;
+  text-align: center;
+  transition: all .15s;
+}
+
+.pos-pay-methods button.active {
+  background: #109464;
+  border-color: #109464;
+  color: #fff;
+}
+
+.pos-qr-box {
+  border: 1px dashed #9fc4ad;
+  border-radius: 14px;
+  padding: 12px;
+  background: #f6faf6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.pos-qr-box:hover {
+  transform: scale(1.01);
+  box-shadow: 0 8px 20px rgba(16, 148, 100, 0.1);
+}
+
+.pos-qr-box img {
+  width: 175px;
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid #dce3da;
+  background: #fff;
+}
+
+.pos-mix-box {
+  background: #f4f7f2;
+  border: 1px solid #dce3da;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pos-totals {
+  border-top: 1px dashed #d3ddd0;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pos-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #4f6357;
+}
+
+.pos-total-grand {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #122a1f;
+  margin-top: 2px;
+}
+
+/* Printable Thermal Receipt */
+.pos-receipt-card {
+  max-width: 380px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px dashed #8da596;
+  border-radius: 12px;
+  padding: 20px;
+  font-family: "DM Sans", sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pos-receipt-head {
+  text-align: center;
+  border-bottom: 1px dashed #cbd5cd;
+  padding-bottom: 10px;
+}
+
+.pos-receipt-head h3 {
+  font-size: 17px;
+  color: #122a1f;
+}
+
+.pos-receipt-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 8px;
+}
+
+.pos-receipt-total {
+  border-top: 1px dashed #cbd5cd;
+  border-bottom: 1px dashed #cbd5cd;
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (max-width: 1120px) {
+  .pos-shell {
+    grid-template-columns: 1fr;
+  }
+  .pos-cart {
+    position: static;
+  }
+  .pos-room-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .pos-room-grid {
+    grid-template-columns: 1fr;
+  }
+  .pos-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .pos-receipt-printable,
+  .pos-receipt-printable * {
+    visibility: visible !important;
+  }
+  .pos-receipt-printable {
+    position: fixed;
+    left: 50%;
+    top: 20px;
+    transform: translateX(-50%);
+    width: 340px;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

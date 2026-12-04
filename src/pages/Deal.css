@@ -1,0 +1,222 @@
+.deal-page {
+  padding: 20px 0 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.deal-hero-clean {
+  background: linear-gradient(125deg, #0d2e20 0%, #174934 65%, #1e5b41 100%);
+  color: #fff;
+  border-radius: 22px;
+  padding: 36px 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: 0 16px 36px rgba(13, 38, 28, 0.14);
+}
+
+.deal-hero-pill {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #d7ebd9;
+}
+
+.deal-hero-clean h1 {
+  font-size: clamp(26px, 3.2vw, 38px);
+  letter-spacing: -1px;
+  color: #fff;
+  margin: 10px 0 8px;
+}
+
+.deal-hero-clean p {
+  font-size: 13.5px;
+  color: #cde0d0;
+  max-width: 540px;
+  line-height: 1.65;
+}
+
+.deal-seal-clean {
+  flex-shrink: 0;
+  width: 108px;
+  height: 108px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px dashed rgba(255, 255, 255, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.deal-seal-clean span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: #cde0d0;
+}
+
+.deal-seal-clean strong {
+  font-family: "Manrope", sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.05;
+}
+
+.deal-packages-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.deal-pkg-card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1), box-shadow .24s ease;
+}
+
+.deal-pkg-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 34px rgba(18, 42, 31, .09);
+}
+
+.deal-pkg-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #dce5d7;
+}
+
+.deal-pkg-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  transition: transform .45s ease;
+}
+
+.deal-pkg-card:hover .deal-pkg-media img {
+  transform: scale(1.05);
+}
+
+.deal-pkg-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(18, 42, 31, .86);
+  color: #f3f6ef;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .8px;
+}
+
+.deal-pkg-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.deal-pkg-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.deal-pkg-top h3 {
+  font-size: 17px;
+  color: var(--green);
+  letter-spacing: -.3px;
+}
+
+.deal-pkg-price {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.deal-pkg-price strong {
+  font-family: "Manrope", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green);
+}
+
+.deal-pkg-price span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.deal-pkg-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.deal-pkg-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #465b4f;
+}
+
+.deal-pkg-list svg {
+  color: #109464;
+}
+
+.deal-live-head h2 {
+  font-size: 22px;
+  color: var(--green);
+  margin-bottom: 14px;
+}
+
+.deal-live-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 960px) {
+  .deal-packages-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .deal-hero-clean {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 26px 20px;
+  }
+  .deal-seal-clean {
+    width: 100%;
+    height: auto;
+    padding: 12px;
+    flex-direction: row;
+    gap: 8px;
+  }
+  .deal-packages-grid {
+    grid-template-columns: 1fr;
+  }
+}

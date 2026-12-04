@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CAMP Kirirom — System Architecture</title>
+    <style>
+      :root {
+        --bg: #f6f7f5;
+        --card: #ffffff;
+        --ink: #122a1f;
+        --muted: #64746b;
+        --line: #d6dfd9;
+        --green: #123c2c;
+        --emerald: #109464;
+        --blue: #2563eb;
+        --purple: #7c3aed;
+        --orange: #d97706;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        background-color: var(--bg);
+        background-image: radial-gradient(#d5ddd7 1px, transparent 1px);
+        background-size: 22px 22px;
+        color: var(--ink);
+        min-height: 100vh;
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px 16px 40px;
+        gap: 18px;
+        overflow-x: hidden;
+      }
+
+      /* Sticky Full-Width Top Bar */
+      .topbar {
+        position: sticky;
+        top: 8px;
+        z-index: 50;
+        width: 98vw;
+        max-width: 1440px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        background: rgba(246, 247, 245, 0.92);
+        backdrop-filter: blur(10px);
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(214, 223, 217, 0.7);
+      }
+
+      .brand-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-badge {
+        background: var(--green);
+        color: #fff;
+        font-weight: 800;
+        font-size: 11px;
+        letter-spacing: 1.2px;
+        padding: 6px 12px;
+        border-radius: 999px;
+      }
+
+      .brand-title h1 {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+        color: var(--green);
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        background: #ffffff;
+        padding: 4px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        box-shadow: 0 4px 14px rgba(18, 42, 31, 0.05);
+      }
+
+      .ctrl-btn {
+        border: 0;
+        background: transparent;
+        color: #465b4f;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 13px;
+        border-radius: 999px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+      }
+
+      .ctrl-btn:hover {
+        background: #edf3ee;
+        color: var(--green);
+      }
+
+      .ctrl-btn.active {
+        background: var(--green);
+        color: #fff;
+      }
+
+      .ctrl-btn.play-btn {
+        background: #eaf7f1;
+        color: var(--emerald);
+      }
+
+      .ctrl-btn.play-btn:hover {
+        background: var(--emerald);
+        color: #fff;
+      }
+
+      /* Full-Screen Board Panels */
+      .board-wrap {
+        width: 98vw;
+        max-width: 1440px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: 0 22px 50px rgba(18, 42, 31, 0.08);
+        padding: 18px 22px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .section-head h2 {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--green);
+      }
+
+      .section-pill {
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: #edf5ef;
+        color: #109464;
+      }
+
+      .svg-stage {
+        width: 100%;
+        height: auto;
+        display: block;
+        user-select: none;
+      }
+
+      /* Animated Flowing Connectors */
+      .flow-track {
+        fill: none;
+        stroke: #dce4de;
+        stroke-width: 2.3;
+        transition: opacity 0.3s ease;
+      }
+
+      .flow-dash {
+        fill: none;
+        stroke-width: 2.5;
+        stroke-dasharray: 6 7;
+        animation: dashMove 1.35s linear infinite;
+        transition: opacity 0.3s ease;
+      }
+
+      @keyframes dashMove {
+        to {
+          stroke-dashoffset: -26;
+        }
+      }
+
+      .node-group {
+        cursor: pointer;
+        transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .node-group:hover .node-box {
+        filter: drop-shadow(0 8px 18px rgba(18, 60, 44, 0.16));
+      }
+
+      .node-group.dimmed {
+        opacity: 0.2;
+      }
+
+      .flow-dash.dimmed,
+      .flow-track.dimmed,
+      .pulse-dot.dimmed {
+        opacity: 0.1;
+      }
+
+      .node-group.reveal-hide {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      .flow-dash.reveal-hide,
+      .flow-track.reveal-hide,
+      .pulse-dot.reveal-hide {
+        opacity: 0;
+      }
+
+      /* Inspector Bar */
+      .inspector {
+        margin-top: 12px;
+        background: #f3f7f4;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .inspector-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .inspector-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--emerald);
+        box-shadow: 0 0 0 4px rgba(16, 148, 100, 0.18);
+      }
+
+      .inspector strong {
+        font-size: 13.5px;
+        color: var(--green);
+      }
+
+      .inspector-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .inspector-pills code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        font-weight: 700;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--green);
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+
+      /* Tech Stack Grid */
+      .tech-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+      }
+
+      .tech-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px 12px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        box-shadow: 0 4px 12px rgba(18, 42, 31, 0.04);
+      }
+
+      .tech-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #f3f7f4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .tech-icon svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .tech-card strong {
+        display: block;
+        font-size: 13px;
+        color: var(--green);
+      }
+
+      .tech-card span {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="brand-title">
+        <span class="brand-badge">CAMP KIRIROM</span>
+        <h1>System Architecture</h1>
+      </div>
+
+      <div class="controls" role="toolbar">
+        <button class="ctrl-btn active" data-flow="all">All</button>
+        <button class="ctrl-btn" data-flow="guest">Guest Flow</button>
+        <button class="ctrl-btn" data-flow="pos">Staff POS</button>
+        <button class="ctrl-btn" data-flow="admin">Admin &amp; R2</button>
+        <a class="ctrl-btn" href="#sec-erd">SQL 3NF ERD ↓</a>
+        <a class="ctrl-btn" href="#sec-tech">Tech Stack ↓</a>
+        <button class="ctrl-btn play-btn" id="replayBtn">▶ Replay</button>
+        <button class="ctrl-btn" id="fsBtn" title="Fullscreen">⛶</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 1: USER LOGIN -> FRONTEND -> JS SERVICE LINE -> API + SPRING BOOT -> DATABASE
+    ════════════════════════════════════════════════════════════════════════ -->
+    <section class="board-wrap" id="sec-main">
+      <svg class="svg-stage" viewBox="0 0 1240 940" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="cardShadow" x="-12%" y="-12%" width="124%" height="130%">
+            <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#122a1f" flood-opacity="0.08" />
+          </filter>
+          <linearGradient id="cylGreen" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#e3f3eb" /><stop offset="50%" stop-color="#ffffff" /><stop offset="100%" stop-color="#d6ece1" />
+          </linearGradient>
+          <linearGradient id="cylPurple" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ede9fe" /><stop offset="50%" stop-color="#ffffff" /><stop offset="100%" stop-color="#ddd6fe" />
+          </linearGradient>
+          <linearGradient id="cylBlue" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#dbeafe" /><stop offset="50%" stop-color="#ffffff" /><stop offset="100%" stop-color="#bfdbfe" />
+          </linearGradient>
+        </defs>
+
+        <!-- ALL ANIMATED CONNECTORS -->
+        <g id="layer-wires">
+          <!-- 1. User Request / Login (y=96) -> 2. Frontend UI (y=142) -->
+          <path id="w-u1" class="flow-track" data-flows="guest" d="M 160 96 L 160 142" />
+          <path class="flow-dash" data-flows="guest" stroke="#109464" d="M 160 96 L 160 142" />
+          <circle class="pulse-dot" data-flows="guest" r="4" fill="#109464"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#w-u1" /></animateMotion></circle>
+
+          <path id="w-u2" class="flow-track" data-flows="guest" d="M 455 96 L 455 142" />
+          <path class="flow-dash" data-flows="guest" stroke="#7c3aed" d="M 455 96 L 455 142" />
+          <circle class="pulse-dot" data-flows="guest" r="4" fill="#7c3aed"><animateMotion dur="1.4s" begin="0.2s" repeatCount="indefinite"><mpath href="#w-u2" /></animateMotion></circle>
+
+          <path id="w-u3" class="flow-track" data-flows="pos" d="M 765 96 L 765 142" />
+          <path class="flow-dash" data-flows="pos" stroke="#d97706" d="M 765 96 L 765 142" />
+          <circle class="pulse-dot" data-flows="pos" r="4" fill="#d97706"><animateMotion dur="1.4s" begin="0.4s" repeatCount="indefinite"><mpath href="#w-u3" /></animateMotion></circle>
+
+          <path id="w-u4" class="flow-track" data-flows="admin" d="M 1065 96 L 1065 142" />
+          <path class="flow-dash" data-flows="admin" stroke="#2563eb" d="M 1065 96 L 1065 142" />
+          <circle class="pulse-dot" data-flows="admin" r="4" fill="#2563eb"><animateMotion dur="1.4s" begin="0.5s" repeatCount="indefinite"><mpath href="#w-u4" /></animateMotion></circle>
+
+          <!-- 2. Frontend UI (y=252) -> THROUGH JS Service Line (y=292-338) -> 3. RESTful API (y=372) -->
+          <path id="w-fe-1" class="flow-track" data-flows="guest" d="M 160 252 L 160 372" />
+          <path class="flow-dash" data-flows="guest" stroke="#109464" d="M 160 252 L 160 372" />
+          <circle class="pulse-dot" data-flows="guest" r="4.5" fill="#109464"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#w-fe-1" /></animateMotion></circle>
+
+          <path id="w-fe-2" class="flow-track" data-flows="guest" d="M 455 252 L 455 372" />
+          <path class="flow-dash" data-flows="guest" stroke="#7c3aed" d="M 455 252 L 455 372" />
+          <circle class="pulse-dot" data-flows="guest" r="4.5" fill="#7c3aed"><animateMotion dur="1.8s" begin="0.3s" repeatCount="indefinite"><mpath href="#w-fe-2" /></animateMotion></circle>
+
+          <path id="w-fe-3" class="flow-track" data-flows="pos" d="M 765 252 L 765 372" />
+          <path class="flow-dash" data-flows="pos" stroke="#d97706" d="M 765 252 L 765 372" />
+          <circle class="pulse-dot" data-flows="pos" r="4.5" fill="#d97706"><animateMotion dur="1.8s" begin="0.5s" repeatCount="indefinite"><mpath href="#w-fe-3" /></animateMotion></circle>
+
+          <path id="w-fe-4" class="flow-track" data-flows="admin" d="M 1065 252 L 1065 372" />
+          <path class="flow-dash" data-flows="admin" stroke="#2563eb" d="M 1065 252 L 1065 372" />
+          <circle class="pulse-dot" data-flows="admin" r="4.5" fill="#2563eb"><animateMotion dur="1.8s" begin="0.2s" repeatCount="indefinite"><mpath href="#w-fe-4" /></animateMotion></circle>
+
+          <!-- 3. RESTful API (y=418) -> 4. Spring Boot Backend (y=456) -->
+          <path id="w-api-sb1" class="flow-track" data-flows="guest" d="M 160 418 C 160 440, 290 434, 300 456" />
+          <path class="flow-dash" data-flows="guest" stroke="#109464" d="M 160 418 C 160 440, 290 434, 300 456" />
+          <circle class="pulse-dot" data-flows="guest" r="4" fill="#109464"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#w-api-sb1" /></animateMotion></circle>
+
+          <path id="w-api-sb2" class="flow-track" data-flows="guest" d="M 455 418 L 455 456" />
+          <path class="flow-dash" data-flows="guest" stroke="#7c3aed" d="M 455 418 L 455 456" />
+          <circle class="pulse-dot" data-flows="guest" r="4" fill="#7c3aed"><animateMotion dur="1.3s" begin="0.3s" repeatCount="indefinite"><mpath href="#w-api-sb2" /></animateMotion></circle>
+
+          <path id="w-api-sb3" class="flow-track" data-flows="pos" d="M 765 418 L 765 456" />
+          <path class="flow-dash" data-flows="pos" stroke="#d97706" d="M 765 418 L 765 456" />
+          <circle class="pulse-dot" data-flows="pos" r="4" fill="#d97706"><animateMotion dur="1.3s" begin="0.2s" repeatCount="indefinite"><mpath href="#w-api-sb3" /></animateMotion></circle>
+
+          <path id="w-api-sb4" class="flow-track" data-flows="admin" d="M 1065 418 C 1065 440, 930 434, 920 456" />
+          <path class="flow-dash" data-flows="admin" stroke="#2563eb" d="M 1065 418 C 1065 440, 930 434, 920 456" />
+          <circle class="pulse-dot" data-flows="admin" r="4" fill="#2563eb"><animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite"><mpath href="#w-api-sb4" /></animateMotion></circle>
+
+          <!-- 4. Spring Boot (y=708) -> 5. Database Cylinders & Cloudflare R2 (y=758) -->
+          <path id="w-sb-db1" class="flow-track" data-flows="guest" d="M 450 708 C 400 734, 215 726, 215 758" />
+          <path class="flow-dash" data-flows="guest" stroke="#7c3aed" d="M 450 708 C 400 734, 215 726, 215 758" />
+          <circle class="pulse-dot" data-flows="guest" r="4" fill="#7c3aed"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#w-sb-db1" /></animateMotion></circle>
+
+          <path id="w-sb-db2" class="flow-track" data-flows="guest,pos" d="M 555 708 L 555 758" />
+          <path class="flow-dash" data-flows="guest,pos" stroke="#109464" d="M 555 708 L 555 758" />
+          <circle class="pulse-dot" data-flows="guest,pos" r="4" fill="#109464"><animateMotion dur="1.3s" repeatCount="indefinite"><mpath href="#w-sb-db2" /></animateMotion></circle>
+
+          <path id="w-sb-db3" class="flow-track" data-flows="admin" d="M 700 708 C 740 734, 865 726, 865 758" />
+          <path class="flow-dash" data-flows="admin" stroke="#2563eb" d="M 700 708 C 740 734, 865 726, 865 758" />
+          <circle class="pulse-dot" data-flows="admin" r="4" fill="#2563eb"><animateMotion dur="1.6s" begin="0.3s" repeatCount="indefinite"><mpath href="#w-sb-db3" /></animateMotion></circle>
+
+          <path id="w-sb-r2" class="flow-track" data-flows="admin" d="M 880 708 C 940 734, 1110 726, 1110 758" />
+          <path class="flow-dash" data-flows="admin" stroke="#ea580c" d="M 880 708 C 940 734, 1110 726, 1110 758" />
+          <circle class="pulse-dot" data-flows="admin" r="4" fill="#ea580c"><animateMotion dur="1.7s" begin="0.5s" repeatCount="indefinite"><mpath href="#w-sb-r2" /></animateMotion></circle>
+        </g>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             LAYER 1: USER REQUEST & LOGIN (FIRST!)
+        ════════════════════════════════════════════════════════════════ -->
+        <g id="step-1">
+          <text x="30" y="24" font-size="11" font-weight="800" fill="#64746b" letter-spacing="1.2">1. USER REQUEST &amp; LOGIN</text>
+
+          <g class="node-group" data-step="1" data-flows="guest" data-title="Public Visitor (No Login)" data-tags="Browse Home,Resort,Hotel,Kirirom Map,Deals">
+            <rect class="node-box" x="55" y="34" width="210" height="62" rx="15" fill="#ffffff" stroke="#109464" stroke-width="1.6" filter="url(#cardShadow)" />
+            <circle cx="86" cy="65" r="15" fill="#edf7f1" />
+            <g transform="translate(76, 55)" fill="none" stroke="#109464" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="7" r="3.5" />
+              <path d="M3.5 17.5c0-3.2 2.9-5 6.5-5s6.5 1.8 6.5 5" />
+            </g>
+            <text x="112" y="59" font-size="12" font-weight="800" fill="#123c2c">Public Visitor</text>
+            <text x="112" y="75" font-size="10" fill="#64746b">Browse Stays (No Login)</text>
+          </g>
+
+          <g class="node-group" data-step="1" data-flows="guest" data-title="Guest Login / Register" data-tags="Email PIN Verify,JWT Login,Book Rooms">
+            <rect class="node-box" x="350" y="34" width="210" height="62" rx="15" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6" filter="url(#cardShadow)" />
+            <circle cx="381" cy="65" r="15" fill="#ede9fe" />
+            <g transform="translate(371, 55)" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="7" r="3.5" />
+              <path d="M3.5 17.5c0-3.2 2.9-5 6.5-5s6.5 1.8 6.5 5" />
+            </g>
+            <text x="407" y="59" font-size="12" font-weight="800" fill="#5b21b6">Guest Login</text>
+            <text x="407" y="75" font-size="10" fill="#6d28d9">Register PIN · Sign In</text>
+          </g>
+
+          <g class="node-group" data-step="1" data-flows="pos" data-title="Staff Cashier Login" data-tags="ROLE_STAFF,Cashier POS,KHQR Payments">
+            <rect class="node-box" x="660" y="34" width="210" height="62" rx="15" fill="#fff7ed" stroke="#d97706" stroke-width="1.6" filter="url(#cardShadow)" />
+            <circle cx="691" cy="65" r="15" fill="#ffedd5" />
+            <g transform="translate(681, 55)" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="7" r="3.5" />
+              <path d="M3.5 17.5c0-3.2 2.9-5 6.5-5s6.5 1.8 6.5 5" />
+            </g>
+            <text x="717" y="59" font-size="12" font-weight="800" fill="#b45309">Staff Login</text>
+            <text x="717" y="75" font-size="10" fill="#9a3412">Cashier Desk Access</text>
+          </g>
+
+          <g class="node-group" data-step="1" data-flows="admin" data-title="Admin Login" data-tags="ROLE_ADMIN,Full Control,Finance,Audit">
+            <rect class="node-box" x="960" y="34" width="210" height="62" rx="15" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" filter="url(#cardShadow)" />
+            <circle cx="991" cy="65" r="15" fill="#dbeafe" />
+            <g transform="translate(981, 55)" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="7" r="3.5" />
+              <path d="M3.5 17.5c0-3.2 2.9-5 6.5-5s6.5 1.8 6.5 5" />
+            </g>
+            <text x="1017" y="59" font-size="12" font-weight="800" fill="#1d4ed8">Admin Login</text>
+            <text x="1017" y="75" font-size="10" fill="#1e40af">Full System Control</text>
+          </g>
+        </g>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             LAYER 2: FRONTEND UI (WHAT USER SEES · REACT + VITE)
+        ════════════════════════════════════════════════════════════════ -->
+        <g id="step-2">
+          <g class="node-group" data-step="2" data-flows="guest,pos,admin" data-title="Frontend (React + Vite)" data-tags="Home,Resort,Hotel,Nearby Map,StaffDesk POS,AdminPanel">
+            <rect x="28" y="138" width="1184" height="122" rx="18" fill="#ffffff" stroke="#109464" stroke-width="2" filter="url(#cardShadow)" />
+            <rect x="28" y="138" width="1184" height="30" rx="14" fill="#123c2c" />
+            <rect x="28" y="152" width="1184" height="16" fill="#123c2c" />
+            <g transform="translate(515, 153)">
+              <circle cx="0" cy="0" r="2.2" fill="#61dafb" />
+              <ellipse cx="0" cy="0" rx="10" ry="3.8" fill="none" stroke="#61dafb" stroke-width="1.3" />
+              <ellipse cx="0" cy="0" rx="10" ry="3.8" fill="none" stroke="#61dafb" stroke-width="1.3" transform="rotate(60)" />
+              <ellipse cx="0" cy="0" rx="10" ry="3.8" fill="none" stroke="#61dafb" stroke-width="1.3" transform="rotate(120)" />
+            </g>
+            <text x="533" y="158" text-anchor="start" font-size="12" font-weight="800" fill="#ffffff">2. Frontend (React) — 3 Portals</text>
+          </g>
+
+          <g class="node-group" data-step="2" data-flows="guest" data-title="Public Storefront (EN / ខ្មែរ)" data-tags="Home,Resort,Hotel,Nearby Map,Special Offers,Reviews">
+            <rect class="node-box" x="48" y="180" width="230" height="68" rx="12" fill="#edf7f1" stroke="#109464" stroke-width="1.3" />
+            <text x="163" y="203" text-anchor="middle" font-size="11.5" font-weight="800" fill="#123c2c">Public Web (EN / ខ្មែរ)</text>
+            <text x="163" y="220" text-anchor="middle" font-size="10" fill="#4f6357">Home · Resort · Hotel · Map</text>
+            <text x="163" y="235" text-anchor="middle" font-size="9.5" fill="#15803d">CAMP-main (:5173)</text>
+          </g>
+
+          <g class="node-group" data-step="2" data-flows="guest" data-title="Guest Booking & Profile" data-tags="Login Guard,BookingModal,Profile History,Reviews">
+            <rect class="node-box" x="340" y="180" width="230" height="68" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.3" />
+            <text x="455" y="203" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">Guest Booking &amp; Profile</text>
+            <text x="455" y="220" text-anchor="middle" font-size="10" fill="#6d28d9">Auth · Book Room · History</text>
+            <text x="455" y="235" text-anchor="middle" font-size="9.5" fill="#7c3aed">EN / ខ្មែរ User Portal</text>
+          </g>
+
+          <g class="node-group" data-step="2" data-flows="pos" data-title="Staff Cashier POS UI" data-tags="Cash,ABA KHQR,ACLEDA KHQR,Mix,Zoom QR,Print Receipt">
+            <rect class="node-box" x="650" y="180" width="230" height="68" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="1.3" />
+            <text x="765" y="203" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">Staff Cashier POS UI</text>
+            <text x="765" y="220" text-anchor="middle" font-size="10" fill="#9a3412">Cash · ABA · ACLEDA · Mix</text>
+            <text x="765" y="235" text-anchor="middle" font-size="9.5" fill="#d97706">CAMP-staff (:5174) · English</text>
+          </g>
+
+          <g class="node-group" data-step="2" data-flows="admin" data-title="Admin Command Center" data-tags="Cashflow Charts,200+ Txns,R2 Photos,Audit Log">
+            <rect class="node-box" x="950" y="180" width="235" height="68" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3" />
+            <text x="1067" y="203" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">Admin Dashboard UI</text>
+            <text x="1067" y="220" text-anchor="middle" font-size="10" fill="#1e40af">Cashflow · Users · R2 Photos</text>
+            <text x="1067" y="235" text-anchor="middle" font-size="9.5" fill="#2563eb">CAMP-admin (:5175) · English</text>
+          </g>
+        </g>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             ON-THE-LINE BRIDGE: JS SERVICE LAYER (FRONTEND -> SPRING BOOT)
+        ════════════════════════════════════════════════════════════════ -->
+        <g id="step-js" class="node-group" data-step="2" data-flows="guest,pos,admin" data-title="JS Service Layer" data-tags="authService,listingService,roomService,reservationService,paymentService,mediaService,adminService">
+          <rect class="node-box" x="85" y="286" width="1070" height="52" rx="26" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" filter="url(#cardShadow)" />
+          <text x="620" y="308" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">JS SERVICE LAYER</text>
+          <text x="620" y="325" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">authService  ·  listingService  ·  roomService  ·  reservationService  ·  paymentService  ·  mediaService  ·  adminService</text>
+        </g>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             LAYER 3: RESTful API ENDPOINTS (:8080/api)
+        ════════════════════════════════════════════════════════════════ -->
+        <g id="step-3">
+          <g class="node-group" data-step="3" data-flows="guest" data-title="Auth & Listings REST API" data-tags="POST /api/auth/register,POST /api/auth/login,GET /api/listings">
+            <rect class="node-box" x="48" y="372" width="230" height="46" rx="12" fill="#ffffff" stroke="#109464" stroke-width="1.6" filter="url(#cardShadow)" />
+            <text x="163" y="392" text-anchor="middle" font-size="11.5" font-weight="800" fill="#123c2c">Public &amp; Listings API</text>
+            <text x="163" y="407" text-anchor="middle" font-size="9.5" fill="#64746b">GET /api/listings · /rooms</text>
+          </g>
+
+          <g class="node-group" data-step="3" data-flows="guest" data-title="Auth & Reservations API (JWT)" data-tags="POST /api/auth/login,POST /api/reservations">
+            <rect class="node-box" x="340" y="372" width="230" height="46" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6" filter="url(#cardShadow)" />
+            <text x="455" y="392" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">Auth &amp; Bookings API (JWT)</text>
+            <text x="455" y="407" text-anchor="middle" font-size="9.5" fill="#64746b">/api/auth/* · /reservations</text>
+          </g>
+
+          <g class="node-group" data-step="3" data-flows="pos" data-title="POS & Payments API (JWT)" data-tags="POST /api/payments,GET /api/finance">
+            <rect class="node-box" x="650" y="372" width="230" height="46" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.6" filter="url(#cardShadow)" />
+            <text x="765" y="392" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">POS &amp; Payments API (JWT)</text>
+            <text x="765" y="407" text-anchor="middle" font-size="9.5" fill="#64746b">/api/payments · Cash/ABA/ACLEDA</text>
+          </g>
+
+          <g class="node-group" data-step="3" data-flows="admin" data-title="Media (R2) & Admin API" data-tags="POST /api/media/upload,GET /api/admin/audit">
+            <rect class="node-box" x="950" y="372" width="235" height="46" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" filter="url(#cardShadow)" />
+            <text x="1067" y="392" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">Media (R2) &amp; Admin API</text>
+            <text x="1067" y="407" text-anchor="middle" font-size="9.5" fill="#64746b">/api/media · /api/admin/**</text>
+          </g>
+        </g>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             LAYER 4: SPRING BOOT BACKEND (:8080) + INTER-LAYER WIRES
+        ════════════════════════════════════════════════════════════════ -->
+        <g id="step-4">
+          <g class="node-group" data-step="4" data-flows="guest,pos,admin" data-title="Backend (Spring Boot)" data-tags="Security,Controller,DTO,Service,Repository,Model,GlobalExceptionHandler">
+            <rect x="160" y="456" width="920" height="252" rx="20" fill="#f8fbf9" stroke="#123c2c" stroke-width="2" filter="url(#cardShadow)" />
+            <rect x="160" y="456" width="920" height="34" rx="14" fill="#123c2c" />
+            <rect x="160" y="473" width="920" height="17" fill="#123c2c" />
+            <g transform="translate(525, 473)">
+              <polygon points="-9,-5 0,-10 9,-5 9,5 0,10 -9,5" fill="#6db33f" />
+              <path d="M0,-5 L0,2 M-3.5,-2.5 A4.5,4.5 0 1,0 3.5,-2.5" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" />
+            </g>
+            <text x="542" y="478" text-anchor="start" font-size="12.5" font-weight="800" fill="#ffffff">4. BACKEND (SPRING BOOT)</text>
+          </g>
+
+          <g id="layer-wires-sb">
+            <path id="sb-1-2" class="flow-track" data-flows="guest,pos,admin" d="M 415 530 L 485 530" />
+            <path class="flow-dash" data-flows="guest,pos,admin" stroke="#7c3aed" d="M 415 530 L 485 530" />
+            <circle class="pulse-dot" data-flows="guest,pos,admin" r="3.5" fill="#7c3aed"><animateMotion dur="1.1s" repeatCount="indefinite"><mpath href="#sb-1-2" /></animateMotion></circle>
+
+            <path id="sb-2-3" class="flow-track" data-flows="guest,pos,admin" d="M 730 530 L 800 530" />
+            <path class="flow-dash" data-flows="guest,pos,admin" stroke="#d97706" d="M 730 530 L 800 530" />
+            <circle class="pulse-dot" data-flows="guest,pos,admin" r="3.5" fill="#d97706"><animateMotion dur="1.1s" begin="0.3s" repeatCount="indefinite"><mpath href="#sb-2-3" /></animateMotion></circle>
+
+            <path id="sb-2-4" class="flow-track" data-flows="guest,pos,admin" d="M 605 556 C 605 570, 305 562, 305 578" />
+            <path class="flow-dash" data-flows="guest,pos,admin" stroke="#109464" d="M 605 556 C 605 570, 305 562, 305 578" />
+            <circle class="pulse-dot" data-flows="guest,pos,admin" r="3.5" fill="#109464"><animateMotion dur="1.5s" begin="0.4s" repeatCount="indefinite"><mpath href="#sb-2-4" /></animateMotion></circle>
+
+            <path id="sb-4-5" class="flow-track" data-flows="guest,pos,admin" d="M 415 604 L 485 604" />
+            <path class="flow-dash" data-flows="guest,pos,admin" stroke="#0f766e" d="M 415 604 L 485 604" />
+            <circle class="pulse-dot" data-flows="guest,pos,admin" r="3.5" fill="#0f766e"><animateMotion dur="1.1s" begin="0.2s" repeatCount="indefinite"><mpath href="#sb-4-5" /></animateMotion></circle>
+
+            <path id="sb-5-6" class="flow-track" data-flows="guest,pos,admin" d="M 730 604 L 800 604" />
+            <path class="flow-dash" data-flows="guest,pos,admin" stroke="#123c2c" d="M 730 604 L 800 604" />
+            <circle class="pulse-dot" data-flows="guest,pos,admin" r="3.5" fill="#123c2c"><animateMotion dur="1.1s" begin="0.5s" repeatCount="indefinite"><mpath href="#sb-5-6" /></animateMotion></circle>
+
+            <path class="flow-track" data-flows="guest,pos,admin" d="M 605 630 L 605 648" />
+            <path class="flow-dash" data-flows="guest,pos,admin" stroke="#dc2626" d="M 605 630 L 605 648" />
+          </g>
+
+          <g class="node-group" data-step="4" data-flows="guest,pos,admin" data-title="1. Security Layer" data-tags="JwtAuthenticationFilter,SecurityConfig,AuthN & AuthZ">
+            <rect class="node-box" x="190" y="504" width="225" height="52" rx="11" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" />
+            <text x="302" y="526" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">1. Security Layer</text>
+            <text x="302" y="542" text-anchor="middle" font-size="9.5" fill="#6d28d9">JwtAuthenticationFilter</text>
+          </g>
+
+          <g class="node-group" data-step="4" data-flows="guest,pos,admin" data-title="2. Controller Layer" data-tags="@RestController,Auth,Rooms,Bookings,Payments,Admin">
+            <rect class="node-box" x="485" y="504" width="245" height="52" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+            <text x="607" y="526" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">2. Controller Layer</text>
+            <text x="607" y="542" text-anchor="middle" font-size="9.5" fill="#2563eb">7 @RestControllers</text>
+          </g>
+
+          <g class="node-group" data-step="4" data-flows="guest,pos,admin" data-title="3. DTO Layer" data-tags="Request DTO,Response DTO,@Valid">
+            <rect class="node-box" x="800" y="504" width="245" height="52" rx="11" fill="#fff7ed" stroke="#d97706" stroke-width="1.5" />
+            <text x="922" y="526" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">3. DTO Layer</text>
+            <text x="922" y="542" text-anchor="middle" font-size="9.5" fill="#d97706">Java Records · @Valid</text>
+          </g>
+
+          <g class="node-group" data-step="4" data-flows="guest,pos,admin" data-title="4. Service Layer" data-tags="@Service,@Transactional,Pricing,R2 S3Client">
+            <rect class="node-box" x="190" y="578" width="225" height="52" rx="11" fill="#edf7f1" stroke="#109464" stroke-width="1.5" />
+            <text x="302" y="600" text-anchor="middle" font-size="11.5" font-weight="800" fill="#123c2c">4. Service Layer</text>
+            <text x="302" y="616" text-anchor="middle" font-size="9.5" fill="#15803d">@Transactional · R2 S3Client</text>
+          </g>
+
+          <g class="node-group" data-step="4" data-flows="guest,pos,admin" data-title="5. Repository Layer" data-tags="Spring Data JPA,JpaRepository,JDBC">
+            <rect class="node-box" x="485" y="578" width="245" height="52" rx="11" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5" />
+            <text x="607" y="600" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">5. Repository Layer</text>
+            <text x="607" y="616" text-anchor="middle" font-size="9.5" fill="#0d9488">Spring Data JPA (9 Repos)</text>
+          </g>
+
+          <g class="node-group" data-step="4" data-flows="guest,pos,admin" data-title="6. Model / Entity Layer" data-tags="@Entity,User,Guest,Room,Reservation,Payment">
+            <rect class="node-box" x="800" y="578" width="245" height="52" rx="11" fill="#ffffff" stroke="#123c2c" stroke-width="1.5" />
+            <text x="922" y="600" text-anchor="middle" font-size="11.5" font-weight="800" fill="#123c2c">6. Model / Entity Layer</text>
+            <text x="922" y="616" text-anchor="middle" font-size="9.5" fill="#4f6357">10 JPA @Entity Classes</text>
+          </g>
+
+          <g class="node-group" data-step="4" data-flows="guest,pos,admin" data-title="GlobalExceptionHandler" data-tags="@RestControllerAdvice,Error JSON">
+            <rect class="node-box" x="390" y="648" width="460" height="42" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3" />
+            <text x="620" y="667" text-anchor="middle" font-size="11" font-weight="800" fill="#b91c1c">GlobalExceptionHandler (@RestControllerAdvice)</text>
+            <text x="620" y="681" text-anchor="middle" font-size="9.5" fill="#dc2626">Validation · Auth · Error Handling</text>
+          </g>
+        </g>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             LAYER 5 (LAST): DATABASE CYLINDERS & CLOUDFLARE R2
+        ════════════════════════════════════════════════════════════════ -->
+        <g id="step-5">
+          <g class="node-group" data-step="5" data-flows="guest" data-title="Identity Schema (SQL Server)" data-tags="users,guests,staff">
+            <path class="node-box" d="M 110 774 L 110 874 A 105 16 0 0 0 320 874 L 320 774 Z" fill="url(#cylPurple)" stroke="#7c3aed" stroke-width="1.8" filter="url(#cardShadow)" />
+            <ellipse cx="215" cy="774" rx="105" ry="16" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.8" />
+            <text x="215" y="810" text-anchor="middle" font-size="12.5" font-weight="800" fill="#5b21b6">identity.db</text>
+            <text x="215" y="830" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d28d9">users · guests · staff</text>
+            <text x="215" y="849" text-anchor="middle" font-size="9.5" fill="#7c3aed">SQL Server 2022</text>
+          </g>
+
+          <g class="node-group" data-step="5" data-flows="guest,pos" data-title="Hotel & POS Schema (SQL Server)" data-tags="room_types,rooms,reservations,payments,services,reservation_services">
+            <path class="node-box" d="M 425 774 L 425 874 A 130 17 0 0 0 685 874 L 685 774 Z" fill="url(#cylGreen)" stroke="#109464" stroke-width="1.8" filter="url(#cardShadow)" />
+            <ellipse cx="555" cy="774" rx="130" ry="17" fill="#bbf7d0" stroke="#109464" stroke-width="1.8" />
+            <text x="555" y="808" text-anchor="middle" font-size="12.5" font-weight="800" fill="#123c2c">hotel_pos.db</text>
+            <text x="555" y="828" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">room_types · rooms · reservations</text>
+            <text x="555" y="845" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">payments · services</text>
+            <text x="555" y="862" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">reservation_services</text>
+          </g>
+
+          <g class="node-group" data-step="5" data-flows="admin" data-title="Audit & Views (SQL Server)" data-tags="audit_log,listings,Views,Stored Procedures,Triggers">
+            <path class="node-box" d="M 760 774 L 760 874 A 105 16 0 0 0 970 874 L 970 774 Z" fill="url(#cylBlue)" stroke="#2563eb" stroke-width="1.8" filter="url(#cardShadow)" />
+            <ellipse cx="865" cy="774" rx="105" ry="16" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.8" />
+            <text x="865" y="810" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e40af">audit_views.db</text>
+            <text x="865" y="830" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">audit_log · listings</text>
+            <text x="865" y="849" text-anchor="middle" font-size="9.5" fill="#1d4ed8">Views · Procs · Triggers</text>
+          </g>
+
+          <g class="node-group" data-step="5" data-flows="admin" data-title="Cloudflare R2 Storage" data-tags="Avatars,Room Photos,CDN">
+            <rect class="node-box" x="1015" y="758" width="190" height="128" rx="18" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8" filter="url(#cardShadow)" />
+            <text x="1110" y="800" text-anchor="middle" font-size="12.5" font-weight="800" fill="#c2410c">☁️ Cloudflare R2</text>
+            <text x="1110" y="828" text-anchor="middle" font-size="10" font-weight="700" fill="#4f6357">avatars/ · rooms/</text>
+            <text x="1110" y="852" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ea580c">Fast Public CDN</text>
+          </g>
+        </g>
+      </svg>
+
+      <div class="inspector">
+        <div class="inspector-left">
+          <span class="inspector-dot"></span>
+          <strong id="insp-title">User Login → Frontend → JS Service → REST API → Spring Boot → SQL Server 3NF</strong>
+        </div>
+        <div class="inspector-pills" id="insp-tags">
+          <code>1. User Login</code>
+          <code>2. React + Vite</code>
+          <code>JS Services</code>
+          <code>3. REST API</code>
+          <code>4. Spring Boot</code>
+          <code>5. SQL Server 3NF</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 2: SQL SERVER 2022 — FULL NORMALIZED 3NF ERD (SCROLL DOWN)
+    ════════════════════════════════════════════════════════════════════════ -->
+    <section class="board-wrap" id="sec-erd">
+      <div class="section-head">
+        <h2 style="display:flex;align-items:center;gap:8px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <ellipse cx="12" cy="5.5" rx="7.5" ry="3" fill="#dc2626" />
+            <path d="M4.5 5.5v5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-5" fill="#ef4444" fill-opacity="0.22" stroke="#dc2626" stroke-width="1.8" />
+            <path d="M4.5 10.5v5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-5" fill="#ef4444" fill-opacity="0.14" stroke="#dc2626" stroke-width="1.8" />
+          </svg>
+          SQL Server - Normalized 3NF ERD (Hotel_Management_System)
+        </h2>
+        <span class="section-pill">10 Tables · Advanced DBMS</span>
+      </div>
+
+      <svg class="svg-stage" viewBox="0 0 1200 515" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path id="erd-u-g" class="flow-track" d="M 225 80 L 305 80" /><path class="flow-dash" stroke="#109464" d="M 225 80 L 305 80" />
+          <circle r="3.5" fill="#109464"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#erd-u-g" /></animateMotion></circle>
+          <text x="265" y="71" text-anchor="middle" font-size="10" font-weight="800" fill="#123c2c">1 : 0..1</text>
+
+          <path id="erd-u-s" class="flow-track" d="M 120 22 L 120 10 L 715 10 L 715 22" /><path class="flow-dash" stroke="#109464" d="M 120 22 L 120 10 L 715 10 L 715 22" />
+          <text x="415" y="20" text-anchor="middle" font-size="10" font-weight="800" fill="#123c2c">1 : 0..1</text>
+
+          <path id="erd-g-r" class="flow-track" d="M 418 142 L 418 202" /><path class="flow-dash" stroke="#2563eb" d="M 418 142 L 418 202" />
+          <circle r="3.5" fill="#2563eb"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#erd-g-r" /></animateMotion></circle>
+          <text x="442" y="176" font-size="10" font-weight="800" fill="#1d4ed8">1 : 0..*</text>
+
+          <path id="erd-s-r" class="flow-track" d="M 605 82 L 560 82 L 560 238 L 535 238" /><path class="flow-dash" stroke="#0f766e" d="M 605 82 L 560 82 L 560 238 L 535 238" />
+
+          <path id="erd-rt-rm" class="flow-track" d="M 120 306 L 120 368" /><path class="flow-dash" stroke="#2563eb" d="M 120 306 L 120 368" />
+          <circle r="3.5" fill="#2563eb"><animateMotion dur="1.2s" begin="0.3s" repeatCount="indefinite"><mpath href="#erd-rt-rm" /></animateMotion></circle>
+          <text x="142" y="342" font-size="10" font-weight="800" fill="#1d4ed8">1 : 0..*</text>
+
+          <path id="erd-rm-r" class="flow-track" d="M 225 430 L 268 430 L 268 282 L 305 282" /><path class="flow-dash" stroke="#2563eb" d="M 225 430 L 268 430 L 268 282 L 305 282" />
+          <circle r="3.5" fill="#2563eb"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#erd-rm-r" /></animateMotion></circle>
+          <text x="252" y="362" font-size="10" font-weight="800" fill="#1d4ed8">1 : 0..*</text>
+
+          <path id="erd-r-p" class="flow-track" d="M 535 268 L 605 268" /><path class="flow-dash" stroke="#d97706" d="M 535 268 L 605 268" />
+          <circle r="3.5" fill="#d97706"><animateMotion dur="1.2s" begin="0.2s" repeatCount="indefinite"><mpath href="#erd-r-p" /></animateMotion></circle>
+          <text x="570" y="258" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">1 : 0..*</text>
+
+          <path id="erd-r-rs" class="flow-track" d="M 418 344 L 418 430 L 605 430" /><path class="flow-dash" stroke="#7c3aed" d="M 418 344 L 418 430 L 605 430" />
+          <circle r="3.5" fill="#7c3aed"><animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite"><mpath href="#erd-r-rs" /></animateMotion></circle>
+          <text x="512" y="421" text-anchor="middle" font-size="10" font-weight="800" fill="#6d28d9">1 : 0..*</text>
+
+          <path id="erd-rs-sv" class="flow-track" d="M 825 430 L 905 430" /><path class="flow-dash" stroke="#7c3aed" d="M 825 430 L 905 430" />
+          <circle r="3.5" fill="#7c3aed"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#erd-rs-sv" /></animateMotion></circle>
+          <text x="865" y="421" text-anchor="middle" font-size="10" font-weight="800" fill="#6d28d9">1 : 0..*</text>
+        </g>
+
+        <rect x="20" y="22" width="205" height="120" rx="12" fill="#fff" stroke="#109464" stroke-width="1.8" filter="url(#cardShadow)" />
+        <text x="34" y="44" font-size="12" font-weight="800" fill="#123c2c">users</text>
+        <line x1="20" y1="52" x2="225" y2="52" stroke="#d6dfd9" />
+        <text x="34" y="69" font-size="10" font-weight="700" fill="#122a1f">PK user_id : INT</text>
+        <text x="34" y="85" font-size="10" fill="#4f6357">username, email</text>
+        <text x="34" y="101" font-size="10" fill="#4f6357">password_hash, role</text>
+        <text x="34" y="117" font-size="10" fill="#4f6357">avatar_url, is_active, created_at</text>
+
+        <rect x="305" y="22" width="230" height="120" rx="12" fill="#fff" stroke="#109464" stroke-width="1.8" filter="url(#cardShadow)" />
+        <text x="319" y="44" font-size="12" font-weight="800" fill="#123c2c">guests</text>
+        <line x1="305" y1="52" x2="535" y2="52" stroke="#d6dfd9" />
+        <text x="319" y="69" font-size="10" font-weight="700" fill="#122a1f">PK guest_id : INT</text>
+        <text x="319" y="85" font-size="10" font-weight="700" fill="#2563eb">FK user_id : INT</text>
+        <text x="319" y="101" font-size="10" fill="#4f6357">full_name, email</text>
+        <text x="319" y="117" font-size="10" fill="#4f6357">phone, id_number, created_at</text>
+
+        <rect x="605" y="22" width="220" height="120" rx="12" fill="#fff" stroke="#109464" stroke-width="1.8" filter="url(#cardShadow)" />
+        <text x="619" y="44" font-size="12" font-weight="800" fill="#123c2c">staff</text>
+        <line x1="605" y1="52" x2="825" y2="52" stroke="#d6dfd9" />
+        <text x="619" y="69" font-size="10" font-weight="700" fill="#122a1f">PK staff_id : INT</text>
+        <text x="619" y="85" font-size="10" font-weight="700" fill="#2563eb">FK user_id : INT</text>
+        <text x="619" y="101" font-size="10" fill="#4f6357">full_name, position</text>
+        <text x="619" y="117" font-size="10" fill="#4f6357">email, phone</text>
+
+        <rect x="905" y="22" width="275" height="136" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" filter="url(#cardShadow)" />
+        <text x="919" y="44" font-size="12" font-weight="800" fill="#b91c1c">audit_log</text>
+        <line x1="905" y1="52" x2="1180" y2="52" stroke="#fecaca" />
+        <text x="919" y="69" font-size="10" font-weight="700" fill="#122a1f">PK audit_id : INT</text>
+        <text x="919" y="85" font-size="10" fill="#4f6357">table_name, action_type</text>
+        <text x="919" y="101" font-size="10" fill="#4f6357">record_id, changed_by, changed_at</text>
+        <text x="919" y="117" font-size="10" fill="#4f6357">old_values, new_values</text>
+
+        <rect x="20" y="186" width="205" height="120" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.8" filter="url(#cardShadow)" />
+        <text x="34" y="208" font-size="12" font-weight="800" fill="#1d4ed8">room_types</text>
+        <line x1="20" y1="216" x2="225" y2="216" stroke="#d6dfd9" />
+        <text x="34" y="233" font-size="10" font-weight="700" fill="#122a1f">PK room_type_id : INT</text>
+        <text x="34" y="249" font-size="10" fill="#4f6357">type_name, description</text>
+        <text x="34" y="265" font-size="10" fill="#4f6357">base_rate : DECIMAL</text>
+        <text x="34" y="281" font-size="10" fill="#4f6357">max_occupancy, image_url</text>
+
+        <rect x="20" y="368" width="205" height="120" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.8" filter="url(#cardShadow)" />
+        <text x="34" y="390" font-size="12" font-weight="800" fill="#1d4ed8">rooms</text>
+        <line x1="20" y1="398" x2="225" y2="398" stroke="#d6dfd9" />
+        <text x="34" y="415" font-size="10" font-weight="700" fill="#122a1f">PK room_id : INT</text>
+        <text x="34" y="431" font-size="10" font-weight="700" fill="#2563eb">FK room_type_id : INT</text>
+        <text x="34" y="447" font-size="10" fill="#4f6357">room_number, floor_number</text>
+        <text x="34" y="463" font-size="10" fill="#4f6357">status, image_url</text>
+
+        <rect x="305" y="202" width="230" height="142" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" filter="url(#cardShadow)" />
+        <text x="319" y="224" font-size="12" font-weight="800" fill="#1e40af">reservations</text>
+        <line x1="305" y1="232" x2="535" y2="232" stroke="#bfdbfe" />
+        <text x="319" y="249" font-size="10" font-weight="700" fill="#122a1f">PK reservation_id : INT</text>
+        <text x="319" y="265" font-size="10" font-weight="700" fill="#2563eb">FK guest_id, room_id, staff_id</text>
+        <text x="319" y="281" font-size="10" fill="#4f6357">check_in_date, check_out_date</text>
+        <text x="319" y="297" font-size="10" fill="#4f6357">status, total_amount</text>
+        <text x="319" y="313" font-size="10" fill="#4f6357">created_at</text>
+
+        <rect x="605" y="204" width="220" height="122" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="1.8" filter="url(#cardShadow)" />
+        <text x="619" y="226" font-size="12" font-weight="800" fill="#b45309">payments</text>
+        <line x1="605" y1="234" x2="825" y2="234" stroke="#fed7aa" />
+        <text x="619" y="251" font-size="10" font-weight="700" fill="#122a1f">PK payment_id : INT</text>
+        <text x="619" y="267" font-size="10" font-weight="700" fill="#2563eb">FK reservation_id : INT</text>
+        <text x="619" y="283" font-size="10" fill="#4f6357">amount, payment_method</text>
+        <text x="619" y="299" font-size="10" fill="#4f6357">payment_date, status</text>
+
+        <rect x="605" y="374" width="220" height="115" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" filter="url(#cardShadow)" />
+        <text x="619" y="396" font-size="12" font-weight="800" fill="#5b21b6">reservation_services</text>
+        <line x1="605" y1="404" x2="825" y2="404" stroke="#ddd6fe" />
+        <text x="619" y="421" font-size="10" font-weight="700" fill="#122a1f">PK res_service_id : INT</text>
+        <text x="619" y="437" font-size="10" font-weight="700" fill="#2563eb">FK reservation_id, service_id</text>
+        <text x="619" y="453" font-size="10" fill="#4f6357">quantity, subtotal</text>
+
+        <rect x="905" y="374" width="275" height="115" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" filter="url(#cardShadow)" />
+        <text x="919" y="396" font-size="12" font-weight="800" fill="#5b21b6">services</text>
+        <line x1="905" y1="404" x2="1180" y2="404" stroke="#ddd6fe" />
+        <text x="919" y="421" font-size="10" font-weight="700" fill="#122a1f">PK service_id : INT</text>
+        <text x="919" y="437" font-size="10" fill="#4f6357">service_name</text>
+        <text x="919" y="453" font-size="10" fill="#4f6357">unit_price, is_active</text>
+
+      </svg>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 3: TECH STACK LOGOS & NAMES
+    ════════════════════════════════════════════════════════════════════════ -->
+    <section class="board-wrap" id="sec-tech">
+      <div class="section-head">
+        <h2>Technology Stack</h2>
+        <span class="section-pill">Tools &amp; Frameworks</span>
+      </div>
+
+      <div class="tech-grid">
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="1.8">
+              <circle cx="12" cy="12" r="2.2" fill="#0891b2" />
+              <ellipse cx="12" cy="12" rx="10" ry="4" />
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" />
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" />
+            </svg>
+          </div>
+          <div>
+            <strong>React 19</strong>
+            <span>Frontend UI</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#f59e0b" stroke="#d97706" stroke-width="1.4" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <strong>Vite</strong>
+            <span>3 App Portals</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z" fill="#16a34a" />
+              <path d="M12 7v5m-3.2-3.2a4.5 4.5 0 1 0 6.4 0" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <strong>Spring Boot</strong>
+            <span>Backend Engine</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round">
+              <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13 5l-2 14" />
+            </svg>
+          </div>
+          <div>
+            <strong>RESTful API</strong>
+            <span>JSON + WebSocket</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2">
+              <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+              <path d="M9.5 12l1.8 1.8 3.5-3.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <strong>JWT Security</strong>
+            <span>AuthN &amp; AuthZ</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M6.5 18h11a4 4 0 0 0 .5-7.9A5.5 5.5 0 0 0 7.2 8.8 4.5 4.5 0 0 0 6.5 18z" fill="#fb923c" stroke="#ea580c" stroke-width="1.5" />
+            </svg>
+          </div>
+          <div>
+            <strong>Cloudflare R2</strong>
+            <span>Media Storage</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.8">
+              <ellipse cx="12" cy="6" rx="7.5" ry="3" fill="#fee2e2" />
+              <path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6" />
+              <path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3" />
+            </svg>
+          </div>
+          <div>
+            <strong>SQL Server 2022</strong>
+            <span>3NF Database</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      const nodes = document.querySelectorAll(".node-group");
+      const wires = document.querySelectorAll("#layer-wires > *, #layer-wires-sb > *");
+      const btns = document.querySelectorAll(".ctrl-btn[data-flow]");
+      const inspTitle = document.getElementById("insp-title");
+      const inspTags = document.getElementById("insp-tags");
+
+      function updateInspector(title, tagsCsv) {
+        inspTitle.textContent = title;
+        inspTags.innerHTML = (tagsCsv || "")
+          .split(",")
+          .filter(Boolean)
+          .map((t) => `<code>${t.trim()}</code>`)
+          .join("");
+      }
+
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const flow = btn.dataset.flow;
+
+          nodes.forEach((n) => {
+            const list = (n.dataset.flows || "").split(",");
+            n.classList.toggle("dimmed", flow !== "all" && !list.includes(flow));
+          });
+          wires.forEach((w) => {
+            const list = (w.dataset.flows || "").split(",");
+            w.classList.toggle("dimmed", flow !== "all" && !list.includes(flow));
+          });
+
+          if (flow === "all") {
+            updateInspector("User Login → Frontend → JS Service → REST API → Spring Boot → SQL Server 3NF", "1. User Login,2. React + Vite,JS Services,3. REST API,4. Spring Boot,5. SQL Server 3NF");
+          } else if (flow === "guest") {
+            updateInspector("Guest & Public Flow", "Public / Guest Login,EN / ខ្មែរ Web,Booking UI,apiClient + authService,Spring Boot Security,identity.db,hotel_pos.db");
+          } else if (flow === "pos") {
+            updateInspector("Staff Cashier POS Flow", "Staff Login,Staff POS UI,paymentService,POS API,Spring Boot Service,hotel_pos.db,Cash / ABA / ACLEDA");
+          } else if (flow === "admin") {
+            updateInspector("Admin & Cloudflare R2 Flow", "Admin Login,Admin Dashboard,mediaService + adminService,Admin API,R2 S3Client,audit_views.db,Cloudflare R2");
+          }
+        });
+      });
+
+      nodes.forEach((node) => {
+        node.addEventListener("click", () => {
+          updateInspector(node.dataset.title, node.dataset.tags);
+        });
+      });
+
+      function playBuildSequence() {
+        const allSteps = [1, 2, 3, 4, 5];
+        nodes.forEach((n) => n.classList.add("reveal-hide"));
+        wires.forEach((w) => w.classList.add("reveal-hide"));
+
+        allSteps.forEach((stepNum, idx) => {
+          setTimeout(() => {
+            document.querySelectorAll(`.node-group[data-step="${stepNum}"]`).forEach((el) => {
+              el.classList.remove("reveal-hide");
+            });
+            if (stepNum === 2) {
+              document.querySelectorAll('#layer-wires > *[data-flows]').forEach((w, wi) => {
+                if (wi < 24) w.classList.remove("reveal-hide");
+              });
+            }
+            if (stepNum === 4) {
+              document.querySelectorAll('#layer-wires-sb > *').forEach((w) => {
+                w.classList.remove("reveal-hide");
+              });
+            }
+            if (stepNum === 5) {
+              wires.forEach((w) => w.classList.remove("reveal-hide"));
+            }
+          }, idx * 420);
+        });
+      }
+
+      document.getElementById("replayBtn").addEventListener("click", playBuildSequence);
+      document.getElementById("fsBtn").addEventListener("click", () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+      window.addEventListener("DOMContentLoaded", playBuildSequence);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,230 @@
+.auth-card-only {
+  max-width: 460px;
+  margin: 18px auto;
+  padding: 32px 30px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 22px 54px rgba(18, 42, 31, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: authCardIn .38s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.auth-card-compact {
+  margin: 0 auto;
+  padding: 6px 2px;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+@keyframes authCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.auth-card-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.auth-card-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #eef3e9;
+  color: var(--green);
+  display: grid;
+  place-items: center;
+}
+
+.auth-tabs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #eef3e9;
+  padding: 4px;
+  border-radius: 999px;
+  gap: 4px;
+}
+
+.auth-tabs button {
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4f6357;
+  text-align: center;
+  outline: none;
+  transition: background .2s ease, color .2s ease, transform .15s ease;
+}
+
+.auth-tabs button:hover:not(.active) {
+  color: var(--green);
+}
+
+.auth-tabs button.active {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(18, 42, 31, .16);
+}
+
+.auth-heading {
+  text-align: center;
+}
+
+.auth-heading h3 {
+  font-size: 22px;
+  letter-spacing: -.5px;
+  color: var(--green);
+}
+
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.auth-alert.error {
+  background: #fdf0ee;
+  color: #9e2d22;
+  border: 1px solid #f4cbc6;
+}
+
+.auth-alert.info {
+  background: #eef6ed;
+  color: #1e4d2b;
+  border: 1px solid #c6dfc3;
+}
+
+.auth-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-field > span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2e4337;
+}
+
+.auth-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13.5px;
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.auth-field input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(18, 42, 31, 0.08);
+}
+
+.auth-email-row {
+  display: flex;
+  gap: 8px;
+}
+
+.auth-pin-btn {
+  flex-shrink: 0;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: #eef3e9;
+  border: 1px solid var(--line);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background .18s;
+}
+
+.auth-pin-btn:hover:not(:disabled) {
+  background: #dfead6;
+}
+
+.auth-pin-input {
+  letter-spacing: 6px;
+  font-weight: 800;
+  font-size: 16px !important;
+  text-align: center;
+}
+
+.auth-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-password-wrap input {
+  padding-right: 60px;
+}
+
+.auth-eye-btn {
+  position: absolute;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: #f4f6f3;
+}
+
+.auth-eye-btn:hover {
+  color: var(--green);
+}
+
+.auth-submit-btn {
+  margin-top: 4px;
+  justify-content: center;
+  transition: transform .16s ease;
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 560px) {
+  .auth-card-only {
+    padding: 24px 18px;
+    border-radius: 18px;
+  }
+  .auth-row-2,
+  .auth-email-row {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+  .auth-pin-btn {
+    padding: 11px 14px;
+  }
+}
