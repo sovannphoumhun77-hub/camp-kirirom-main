@@ -337,6 +337,7 @@
         <button class="ctrl-btn" data-flow="pos">Staff POS</button>
         <button class="ctrl-btn" data-flow="admin">Admin &amp; R2</button>
         <a class="ctrl-btn" href="#sec-erd">SQL 3NF ERD ↓</a>
+        <a class="ctrl-btn" href="#sec-deploy">Cloud Deploy ↓</a>
         <a class="ctrl-btn" href="#sec-tech">Tech Stack ↓</a>
         <button class="ctrl-btn play-btn" id="replayBtn">▶ Replay</button>
         <button class="ctrl-btn" id="fsBtn" title="Fullscreen">⛶</button>
@@ -841,7 +842,112 @@
     </section>
 
     <!-- ═══════════════════════════════════════════════════════════════════════
-         SECTION 3: TECH STACK LOGOS & NAMES
+         SECTION 3: CLOUD DEPLOYMENT & HOSTING ARCHITECTURE
+    ════════════════════════════════════════════════════════════════════════ -->
+    <section class="board-wrap" id="sec-deploy">
+      <div class="section-head">
+        <h2 style="display:flex;align-items:center;gap:8px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6.5 18h11a4 4 0 0 0 .5-7.9A5.5 5.5 0 0 0 7.2 8.8 4.5 4.5 0 0 0 6.5 18z" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8" />
+          </svg>
+          Cloud Deployment &amp; Hosting Pipeline
+        </h2>
+        <span class="section-pill">GitHub · Render · MonsterASP / Azure SQL · Cloudflare R2</span>
+      </div>
+
+      <svg class="svg-stage" viewBox="0 0 1200 390" xmlns="http://www.w3.org/2000/svg">
+        <!-- Animated Deploy Wires -->
+        <g>
+          <path id="dep-gh-fe" class="flow-track" d="M 275 110 C 330 110, 340 88, 395 88" />
+          <path class="flow-dash" stroke="#109464" d="M 275 110 C 330 110, 340 88, 395 88" />
+          <circle r="3.8" fill="#109464"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#dep-gh-fe" /></animateMotion></circle>
+
+          <path id="dep-gh-be" class="flow-track" d="M 275 245 C 330 245, 340 278, 395 278" />
+          <path class="flow-dash" stroke="#7c3aed" d="M 275 245 C 330 245, 340 278, 395 278" />
+          <circle r="3.8" fill="#7c3aed"><animateMotion dur="1.5s" begin="0.3s" repeatCount="indefinite"><mpath href="#dep-gh-be" /></animateMotion></circle>
+
+          <path id="dep-fe-be" class="flow-track" d="M 595 168 L 595 208" />
+          <path class="flow-dash" stroke="#0891b2" d="M 595 168 L 595 208" />
+          <circle r="3.8" fill="#0891b2"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#dep-fe-be" /></animateMotion></circle>
+
+          <path id="dep-be-sql" class="flow-track" d="M 795 262 C 845 262, 855 115, 905 115" />
+          <path class="flow-dash" stroke="#dc2626" d="M 795 262 C 845 262, 855 115, 905 115" />
+          <circle r="3.8" fill="#dc2626"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#dep-be-sql" /></animateMotion></circle>
+
+          <path id="dep-be-r2" class="flow-track" d="M 795 294 L 905 294" />
+          <path class="flow-dash" stroke="#ea580c" d="M 795 294 L 905 294" />
+          <circle r="3.8" fill="#ea580c"><animateMotion dur="1.3s" begin="0.2s" repeatCount="indefinite"><mpath href="#dep-be-r2" /></animateMotion></circle>
+        </g>
+
+        <!-- Column 1: GitHub Source Repositories -->
+        <rect x="20" y="34" width="255" height="316" rx="16" fill="#f8fafc" stroke="#334155" stroke-width="1.8" filter="url(#cardShadow)" />
+        <rect x="20" y="34" width="255" height="34" rx="12" fill="#0f172a" />
+        <rect x="20" y="50" width="255" height="18" fill="#0f172a" />
+        <text x="147" y="56" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">1. GITHUB REPOSITORIES</text>
+        <text x="38" y="96" font-size="11" font-weight="800" fill="#0f172a">Main Git Branch (CI/CD Auto-Deploy)</text>
+        <rect x="36" y="112" width="222" height="40" rx="9" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="48" y="130" font-size="10.5" font-weight="800" fill="#123c2c">camp-kirirom-main</text>
+        <text x="48" y="144" font-size="9.5" fill="#64746b">React 19 + Vite (Public &amp; Guest)</text>
+        <rect x="36" y="162" width="222" height="40" rx="9" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="48" y="180" font-size="10.5" font-weight="800" fill="#b45309">camp-kirirom-staff</text>
+        <text x="48" y="194" font-size="9.5" fill="#64746b">React + Vite (Cashier POS Desk)</text>
+        <rect x="36" y="212" width="222" height="40" rx="9" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="48" y="230" font-size="10.5" font-weight="800" fill="#1d4ed8">camp-kirirom-admin</text>
+        <text x="48" y="244" font-size="9.5" fill="#64746b">React + Vite (Admin Command Center)</text>
+        <rect x="36" y="262" width="222" height="40" rx="9" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="48" y="280" font-size="10.5" font-weight="800" fill="#5b21b6">camp-kirirom-api</text>
+        <text x="48" y="294" font-size="9.5" fill="#64746b">Spring Boot 4 + Java 27 + Dockerfile</text>
+        <text x="147" y="328" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">+ camp-kirirom-architecture (Docs)</text>
+
+        <!-- Column 2 Top: Render Static Sites + GitHub Pages -->
+        <rect x="395" y="22" width="400" height="146" rx="16" fill="#edf7f1" stroke="#109464" stroke-width="1.8" filter="url(#cardShadow)" />
+        <rect x="395" y="22" width="400" height="32" rx="12" fill="#123c2c" />
+        <rect x="395" y="38" width="400" height="16" fill="#123c2c" />
+        <text x="595" y="43" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">2. RENDER STATIC SITES &amp; GITHUB PAGES</text>
+        <text x="415" y="76" font-size="10.5" font-weight="800" fill="#123c2c">• Public &amp; Guest: camp-kirirom-main.onrender.com</text>
+        <text x="415" y="96" font-size="10.5" font-weight="800" fill="#b45309">• Staff POS Desk: camp-kirirom-staff.onrender.com</text>
+        <text x="415" y="116" font-size="10.5" font-weight="800" fill="#1d4ed8">• Admin Center: camp-kirirom-admin.onrender.com</text>
+        <text x="415" y="138" font-size="10" font-weight="700" fill="#0f766e">• Architecture: github.io/camp-kirirom-architecture</text>
+        <text x="415" y="156" font-size="9.5" fill="#4f6357">Global Edge CDN · HTTPS · Env: VITE_API_URL</text>
+
+        <!-- Column 2 Bottom: Render Docker Web Service -->
+        <rect x="395" y="208" width="400" height="146" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" filter="url(#cardShadow)" />
+        <rect x="395" y="208" width="400" height="32" rx="12" fill="#5b21b6" />
+        <rect x="395" y="224" width="400" height="16" fill="#5b21b6" />
+        <text x="595" y="229" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">3. RENDER DOCKER WEB SERVICE (EU FRANKFURT)</text>
+        <text x="415" y="262" font-size="11" font-weight="800" fill="#5b21b6">camp-kirirom-api.onrender.com</text>
+        <text x="415" y="282" font-size="10" fill="#4c1d95">Container: Multi-stage Maven 3.10 + Eclipse Temurin 27 JRE</text>
+        <text x="415" y="301" font-size="10" fill="#4c1d95">Security: Stateless JWT + BCrypt + CORS Origin Patterns</text>
+        <text x="415" y="320" font-size="10" fill="#4c1d95">Real-Time: REST API + STOMP WebSocket (/ws) + Gmail SMTP</text>
+        <text x="415" y="339" font-size="9.5" font-weight="700" fill="#6d28d9">TLS Port 443 → Spring Tomcat</text>
+
+        <!-- Column 3 Top: Cloud SQL Server (MonsterASP + Azure SQL Ready) -->
+        <rect x="905" y="22" width="275" height="184" rx="16" fill="#eff6ff" stroke="#0078d4" stroke-width="1.9" filter="url(#cardShadow)" />
+        <rect x="905" y="22" width="275" height="32" rx="12" fill="#0078d4" />
+        <rect x="905" y="38" width="275" height="16" fill="#0078d4" />
+        <text x="1042" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">4. CLOUD SQL SERVER (EU)</text>
+        <text x="922" y="76" font-size="11" font-weight="800" fill="#1e3a8a">MonsterASP.NET · MSSQL 2025</text>
+        <text x="922" y="94" font-size="9.5" font-weight="700" fill="#2563eb">db84994.public.databaseasp.net:1433</text>
+        <text x="922" y="114" font-size="9.5" fill="#334155">• Encrypted JDBC (TLS · Port 1433)</text>
+        <text x="922" y="131" font-size="9.5" fill="#334155">• 12 Normalized Tables &amp; Audit Data</text>
+        <text x="922" y="148" font-size="9.5" fill="#334155">• DBeaver &amp; SSMS Remote Access</text>
+        <rect x="920" y="162" width="245" height="32" rx="8" fill="#dbeafe" stroke="#60a5fa" />
+        <text x="1042" y="182" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">Azure SQL Database Compatible</text>
+
+        <!-- Column 3 Bottom: Cloudflare R2 Object Storage -->
+        <rect x="905" y="232" width="275" height="122" rx="16" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8" filter="url(#cardShadow)" />
+        <rect x="905" y="232" width="275" height="32" rx="12" fill="#c2410c" />
+        <rect x="905" y="248" width="275" height="16" fill="#c2410c" />
+        <text x="1042" y="253" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">5. CLOUDFLARE R2 CDN</text>
+        <text x="922" y="286" font-size="10.5" font-weight="800" fill="#9a3412">S3-Compatible Object Storage</text>
+        <text x="922" y="305" font-size="9.5" fill="#4f6357">• Room, Resort &amp; KHQR Photos</text>
+        <text x="922" y="322" font-size="9.5" fill="#4f6357">• User Avatars via AWS S3 SDK</text>
+        <text x="922" y="340" font-size="9.5" font-weight="700" fill="#ea580c">pub-748bcd7a725041598cd8ca7b46e49856.r2.dev</text>
+      </svg>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SECTION 4: TECH STACK LOGOS & NAMES
     ════════════════════════════════════════════════════════════════════════ -->
     <section class="board-wrap" id="sec-tech">
       <div class="section-head">
@@ -936,8 +1042,46 @@
             </svg>
           </div>
           <div>
-            <strong>SQL Server 2022</strong>
-            <span>3NF Database</span>
+            <strong>SQL Server 2022/2025</strong>
+            <span>3NF Cloud &amp; Local DB</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13.5 3L5 19h5.2l3.3-6.6L16.8 19H21L13.5 3z" fill="#0078d4" />
+            </svg>
+          </div>
+          <div>
+            <strong>MonsterASP / Azure SQL</strong>
+            <span>Cloud MSSQL Hosting</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="18" height="16" rx="4" fill="#0f172a" />
+              <path d="M8 15V9h3.2a2.2 2.2 0 0 1 0 4.4H8m3 0l2.8 1.6" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <strong>Render &amp; Docker</strong>
+            <span>API &amp; Static Hosting</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9 17c-2.5-.8-3-2.5-3-4 0-1.5.7-2.6 1.2-3.2-.2-.8-.1-1.8.2-2.4.8 0 1.8.4 2.4.9a7.5 7.5 0 0 1 4.4 0c.6-.5 1.6-.9 2.4-.9.3.6.4 1.6.2 2.4.5.6 1.2 1.7 1.2 3.2 0 1.5-.5 3.2-3 4" />
+            </svg>
+          </div>
+          <div>
+            <strong>GitHub &amp; Pages</strong>
+            <span>CI/CD &amp; Docs Host</span>
           </div>
         </div>
       </div>
