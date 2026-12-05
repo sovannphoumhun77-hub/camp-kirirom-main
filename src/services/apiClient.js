@@ -1,4 +1,14 @@
-const BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8080/api").replace(/\/+$/, "");
+const envUrl = import.meta.env.VITE_API_URL;
+const isLocalHost =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+const BASE_URL = (
+  envUrl && !envUrl.includes("<")
+    ? envUrl
+    : isLocalHost
+      ? "http://localhost:8080/api"
+      : "https://camp-kirirom-api.onrender.com/api"
+).replace(/\/+$/, "");
 
 export async function apiRequest(path, options = {}) {
   const token = localStorage.getItem("camp_token");
